@@ -193,7 +193,8 @@ var FlightLogParser = function(logData) {
             maxthrottle: 1850,
             currentMeterOffset: 0,
             currentMeterScale: 400,
-            deviceUID: null
+            deviceUID: null,
+            apiVersion: null // MSP API version from the "API version" header; null when the log has no such line
         },
 
         // Blackbox log header parameter names.
@@ -1221,6 +1222,11 @@ var FlightLogParser = function(logData) {
                 // Just Add them anyway
                 that.sysConfig[fieldName] = fieldValue;
             break;
+            case "API version":
+                // major.minor.patch without leading zeros, the form semver accepts; anything else leaves apiVersion null, so the log decodes as a pre-1.55.4 log
+                that.sysConfig[fieldName] = fieldValue;
+                that.sysConfig.apiVersion = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(fieldValue) ? fieldValue : null;
+            break;
             case "Device UID":
                 that.sysConfig.deviceUID = fieldValue;
             break;
@@ -1912,7 +1918,7 @@ var FlightLogParser = function(logData) {
             }
         }
 
-        adjustFieldDefsList(that.sysConfig.firmwareType, that.sysConfig.firmwareVersion);
+        adjustFieldDefsList(that.sysConfig.firmwareType, that.sysConfig.firmwareVersion, that.sysConfig.apiVersion);
         FlightLogFieldPresenter.adjustDebugDefsList(that.sysConfig.firmwareType, that.sysConfig.firmwareVersion);
 
         if (!isFrameDefComplete(this.frameDefs.I)) {
