@@ -1223,8 +1223,7 @@ var FlightLogParser = function(logData) {
                 that.sysConfig[fieldName] = fieldValue;
             break;
             case "API version":
-                // major.minor.patch without leading zeros, the form semver accepts; anything else leaves apiVersion null, so the log decodes as a pre-1.55.4 log
-                that.sysConfig[fieldName] = fieldValue;
+                // major.minor.patch without leading zeros, the form semver accepts; anything else leaves apiVersion null, like a log with no such line
                 that.sysConfig.apiVersion = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(fieldValue) ? fieldValue : null;
             break;
             case "Device UID":
