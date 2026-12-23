@@ -482,7 +482,7 @@ var
         "CLIP",
     ]);
 
-function adjustFieldDefsList(firmwareType, firmwareVersion) {
+function adjustFieldDefsList(firmwareType, firmwareVersion, apiVersion) {
     if((firmwareType === FIRMWARE_TYPE_BETAFLIGHT) && semver.gte(firmwareVersion, '3.3.0')) {
         FAST_PROTOCOL = makeReadOnly([
             "PWM",
@@ -619,20 +619,34 @@ function adjustFieldDefsList(firmwareType, firmwareVersion) {
                 "PROSHOT1000",
         ]);
 
-        RC_SMOOTHING_INPUT_TYPE = makeReadOnly([
-            "PT1", 
-            "BIQUAD",
-            "PT2",
-            "PT3",
-            "PT4",
-        ]);
-        FILTER_TYPE = makeReadOnly([
-            "PT1",
-            "BIQUAD",
-            "PT2",
-            "PT3",
-            "PT4",
-        ]);
+        // API 1.55.4 renumbered the low-pass types to PT1, PT2, PT3. A log without an API version line decodes with the old table.
+        if (typeof apiVersion === 'string' && semver.gte(apiVersion, '1.55.4')) {
+            RC_SMOOTHING_INPUT_TYPE = makeReadOnly([
+                "PT1",
+                "PT2",
+                "PT3",
+            ]);
+            FILTER_TYPE = makeReadOnly([
+                "PT1",
+                "PT2",
+                "PT3",
+            ]);
+        } else {
+            RC_SMOOTHING_INPUT_TYPE = makeReadOnly([
+                "PT1",
+                "BIQUAD",
+                "PT2",
+                "PT3",
+                "PT4",
+            ]);
+            FILTER_TYPE = makeReadOnly([
+                "PT1",
+                "BIQUAD",
+                "PT2",
+                "PT3",
+                "PT4",
+            ]);
+        }
     } else {
         DEBUG_MODE = DEBUG_MODE_COMPLETE;
 
