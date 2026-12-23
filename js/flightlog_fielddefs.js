@@ -619,7 +619,7 @@ function adjustFieldDefsList(firmwareType, firmwareVersion, apiVersion) {
                 "PROSHOT1000",
         ]);
 
-        // API 1.55.4 renumbered the low-pass types to PT1, PT2, PT3. A log without an API version line predates it.
+        // API 1.55.4 renumbered the low-pass types to PT1, PT2, PT3. A log without an API version line decodes with the old table.
         if (typeof apiVersion === 'string' && semver.gte(apiVersion, '1.55.4')) {
             RC_SMOOTHING_INPUT_TYPE = makeReadOnly([
                 "PT1",
